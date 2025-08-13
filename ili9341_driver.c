@@ -412,7 +412,7 @@ static int ili9341_register_framebuffer(struct ili9341_device *dev)
     
     dev->info->par = dev;
     dev->info->fbops = &ili9341_ops;
-    dev->info->flags = FBINFO_FLAG_DEFAULT | FBINFO_VIRTFB;
+    dev->info->flags = FBINFO_VIRTFB;  // FBINFO_FLAG_DEFAULT kaldırıldı
     dev->info->screen_base = (char __iomem *)dev->videomemory;
     dev->info->screen_size = vmem_size;
     dev->info->fix = ili9341_fix;
@@ -505,7 +505,8 @@ static int ili9341_probe(struct spi_device *spi)
     return 0;
 }
 
-static int ili9341_remove(struct spi_device *spi)
+// DÜZELTME: remove fonksiyonu artık void döndürüyor (kernel 6.0+)
+static void ili9341_remove(struct spi_device *spi)
 {
     struct ili9341_device *dev = spi_get_drvdata(spi);
     
@@ -522,8 +523,6 @@ static int ili9341_remove(struct spi_device *spi)
         vfree(dev->txbuf);
     
     cancel_work_sync(&dev->update_work);
-    
-    return 0;
 }
 
 static const struct of_device_id ili9341_of_match[] = {
